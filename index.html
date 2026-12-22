@@ -257,16 +257,6 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;bo
 .btn.primary{background:#fee500;border-color:#e6cf00;color:#191600}
 .btn:disabled{opacity:.6;cursor:wait}
 .pdfs{display:flex;flex-direction:column;gap:6px}
-.cnlink{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
-.cnlrow{display:flex;gap:6px;margin:6px 0}.cnlrow input{flex:1;min-width:0;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
-.cnllist{display:grid;gap:6px}
-.cnlp{padding:70px 64px!important;font-family:"Noto Sans KR",sans-serif}
-.cnlhead{display:inline-block;background:#cf4f4a;color:#fff;font-weight:700;font-size:22px;padding:8px 26px 10px 18px;border-radius:0 0 34px 0;margin-bottom:14px}
-.cnlsub{color:#555;font-size:14px;line-height:1.7;margin:0 0 22px}
-.cnlbox{display:flex;gap:20px;align-items:center;border:1.5px solid #e3c9c6;border-radius:12px;padding:16px 18px;margin-bottom:16px;break-inside:avoid}
-.cnlqr{width:120px;height:120px;flex:none}
-.cnlt{min-width:0}.cnln{font-weight:700;font-size:16px;margin-bottom:6px}.cnlu{color:#1a5fd6;text-decoration:underline;font-size:13px;word-break:break-all;line-height:1.5}.cnlh{color:#888;font-size:12px;margin-top:6px}
-.cnlnote{color:#999;font-size:12px;margin-top:18px}
 .pdfchip{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px}
 .pdfchip .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .pdfchip .tagpdf{font-size:11px;font-weight:700;color:#fff;background:var(--brand);border-radius:4px;padding:1px 6px}
@@ -347,7 +337,7 @@ input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;bo
 <script>
 /* 새 버전 확인: 휴대폰·카카오톡 브라우저가 옛 화면을 보여 주는 걸 막아요.
    배포할 때마다 APP_VER와 version.json의 v를 같이 바꿔요. */
-window.APP_VER="2026-12-22a";
+window.APP_VER="2026-12-22b";
 (function(){
   function busy(){ try{ if(window.FVideo&&FVideo.busy()) return true; var b=document.getElementById("pdfBtn"); return !!(b&&b.disabled); }catch(e){ return false; } }
   function check(auto){
@@ -688,7 +678,7 @@ function hasContent(sec){
   return sec.items.some(it=>{
     if(it.t==="N") return false;
     if(it.t==="G") return it.rows.some((r,ri)=>it.cols.some((c,ci)=>val(pid(it.id)+"_"+ri+"_"+ci).trim()));
-    if(it.t==="C") return !it.dup&&(CN.length>0||cnLinks().length>0);
+    if(it.t==="C") return !it.dup&&CN.length>0;
     if(it.t==="R") return (repKeys(it.id)||[]).some(r=>val(pid(it.id)+"_"+r+"_b").trim()||(S_.ph[pid(it.id)+"_"+r+"_b"]||[]).length);
     if(it.t==="Q") return val(pid(it.id)+"_a").trim()||val(pid(it.id)+"_b").trim();
     if(it.t==="V") return !!FX[it.id];
@@ -742,10 +732,7 @@ function itemEdit(it,subs){
     case "VE": return '<p class="guide">① 휴대폰으로 찍은 발표 영상을 골라요 (끊어서 찍었으면 여러 개를 골라 순서대로 이어 붙여요).\n② 실수한 곳에서 ‘📍 여기부터’ → 끝나는 곳에서 ‘✂ 지우기’를 눌러요 (빨갛게 표시돼요). 목소리가 작은 부분은 ‘🔊 소리 크게’, 큰 부분은 ‘🔉 소리 작게’를 눌러요 (파랗게 표시돼요).\n③ ‘🔈 소리 조절’에서 영상 전체 소리를 키우거나, ‘목소리 고르게 맞추기’를 켜면 여러 친구 목소리 크기가 비슷해져요.\n④ 크기를 고르고 ‘🎬 다듬은 영상 만들기’를 누르면, 남길 영상 길이만큼 시간이 걸려요. 그동안 화면을 끄거나 다른 앱으로 가지 마세요.\n⑤ 다 만들면 ‘영상 제출’로 선생님께 올리고, ‘📤 카톡으로 보내기’로 카카오톡에도 보낼 수 있어요.</p><div id="videoMount" data-key="video_'+id+'"></div>';
     case "G": return '<div class="gridw"><table class="grid"><thead><tr><th>'+esc(it.title)+'</th>'+it.cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+
       it.rows.map((r,ri)=>'<tr><td class="rh">'+esc(r)+'</td>'+it.cols.map((c,ci)=>'<td>'+ln(id+"_"+ri+"_"+ci,"",it.title+" "+r+" "+c)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-    case "C": return '<div class="q"><span class="qt">'+esc(it.label)+'</span><p class="guide">'+esc(it.guide)+'</p><button type="button" class="addrep" data-cnadd="1">+ 커리어넷 검사 결과 올리기 (PDF · 사진)</button><div class="pdfs cnlist">'+cnList()+'</div>'+
-      '<div class="cnlink"><b>🔗 결과 링크로 올리기</b><p class="guide">커리어넷 결과 화면의 <b>공유하기</b>로 복사한 링크나 주소창 주소를 붙여 넣어요. 보고서 맨 뒤에 <b>누르면 열리는 링크와 QR코드</b>가 들어가서 선생님이 결과지를 바로 볼 수 있어요.</p>'+
-      '<div class="cnlrow"><input type="url" inputmode="url" class="cnlin" placeholder="예: https://www.career.go.kr/cloud/m/inspect/…  또는  https://naver.me/…" autocomplete="off"><button type="button" class="addrep" data-cnladd="1">추가</button></div>'+
-      '<div class="cnllist">'+cnlList()+'</div></div></div>';
+    case "C": return '<div class="q"><span class="qt">'+esc(it.label)+'</span><p class="guide">'+esc(it.guide)+'</p><button type="button" class="addrep" data-cnadd="1">+ 커리어넷 검사 결과 올리기 (PDF · 사진)</button><div class="pdfs cnlist">'+cnList()+'</div></div>';
     case "P": return '<div class="q">'+(it.label?'<span class="qt">'+esc(it.label)+'</span>':'')+'<p class="guide">'+esc(it.guide)+'</p>'+tip(it.id)+ta(id,it.rows,it.label||it.guide)+(it.photo?photoBox(id):"")+'</div>';
     case "L": return '<div class="tbl"><div class="row"><label class="lab" for="f_'+id+'">'+esc(it.label)+'</label><div class="val">'+ln(id,phx(it.id,it.hint))+'</div></div></div>';
     case "S": { const s=subs.find(x=>x.id===it.id);
@@ -934,17 +921,6 @@ let CN=[]; const cnKey=()=>"cn_"+pid("cn");
 function cnList(){ if(!CN.length) return '<p class="note">아직 올린 결과지가 없어요.</p>';
   return CN.map((x,i)=>'<div class="pdfchip">'+(x.type==="pdf"?'<span class="tagpdf">PDF</span>':'<img src="'+x.src+'" alt="" style="width:44px;height:33px;object-fit:cover;border-radius:4px">')+'<span class="nm">'+esc(x.name)+(x.pages?' ('+x.pages+'쪽)':'')+'</span><button type="button" class="mini danger" data-cndel="'+i+'">삭제</button></div>').join(""); }
 function refreshCn(){ document.querySelectorAll(".cnlist").forEach(l=>{l.innerHTML=cnList();}); }
-/* 커리어넷 결과 링크: 보고서 맨 뒤에 링크+QR 쪽으로 들어감 (커리어넷은 바깥에서 결과지를 가져올 수 없게 막혀 있어서 링크로 붙임) */
-const cnlKey=()=>pid("cnlinks");
-function cnLinks(){ return (S_.v[cnlKey()]||"").split("\n").map(x=>x.trim()).filter(Boolean); }
-function cnlList(){ const L=cnLinks(); if(!L.length) return '';
-  return L.map((u,i)=>'<div class="pdfchip"><span class="tagpdf" style="background:#2e8792">링크</span><span class="nm" style="word-break:break-all">'+esc(u)+'</span><button type="button" class="del" data-cnldel="'+i+'">✕</button></div>').join(''); }
-function refreshCnl(){ document.querySelectorAll(".cnllist").forEach(l=>{l.innerHTML=cnlList();}); }
-function normCnUrl(t){ t=String(t||"").trim(); const m=t.match(/https?:\/\/[^\s<>"']+/i); if(m) t=m[0]; else if(/^(www\.)?career\.go\.kr|^naver\.me\//i.test(t)) t="https://"+t; else return "";
-  try{ const u=new URL(t); if(!/(^|\.)career\.go\.kr$|^naver\.me$|^link\.naver\.com$|^me2\.do$|^bit\.ly$/i.test(u.hostname)) return ""; return u.href; }catch(e){ return ""; } }
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("cnlin")){ e.preventDefault(); addCnLink(e.target); } });
-function addCnLink(inp){ const u=normCnUrl(inp.value); if(!u){ statusEl.textContent="⚠️ 커리어넷 결과 링크가 아닌 것 같아요. 결과 화면에서 공유하기로 복사한 링크를 붙여 넣어 주세요."; inp.focus(); return; }
-  const L=cnLinks(); if(!L.includes(u)) L.push(u); S_.v[cnlKey()]=L.join("\n"); inp.value=""; save(); resetSendIfNeeded(); refreshCnl(); statusEl.textContent="커리어넷 결과 링크를 넣었어요 · 보고서 맨 뒤에 링크와 QR코드가 들어가요"; }
 function saveCn(){ refreshCn(); resetSendIfNeeded(); idbPut(cnKey(),CN).catch(()=>{ statusEl.textContent="결과지는 올렸지만 저장 공간이 부족해요. 창을 닫지 말고 바로 제출해 주세요."; }); }
 const cnPicker=document.createElement("input"); cnPicker.type="file"; cnPicker.accept="application/pdf,.pdf,image/*"; cnPicker.multiple=true; cnPicker.hidden=true; document.body.appendChild(cnPicker);
 cnPicker.addEventListener("change",async()=>{ let bad=0;
@@ -956,8 +932,6 @@ document.getElementById("form").addEventListener("click",e=>{
   const a=e.target.closest("[data-fxadd]"); if(a){ const it=vItems().find(x=>x.id===a.dataset.fxadd); fxFor=it.id; fxPicker.accept=it.accept; fxPicker.value=""; fxPicker.click(); return; }
   const d=e.target.closest("[data-fxdel]"); if(d){ const id=d.dataset.fxdel; delete FX[id]; idbPut(fxKey(id),null).catch(()=>{}); refreshFx(id); resetSendIfNeeded(); return; }
   if(e.target.closest("[data-cnadd]")){ cnPicker.value=""; cnPicker.click(); return; }
-  const la=e.target.closest("[data-cnladd]"); if(la){ addCnLink(la.parentElement.querySelector(".cnlin")); return; }
-  const ld=e.target.closest("[data-cnldel]"); if(ld){ const L=cnLinks(); L.splice(+ld.dataset.cnldel,1); S_.v[cnlKey()]=L.join("\n"); save(); resetSendIfNeeded(); refreshCnl(); return; }
   const c=e.target.closest("[data-cndel]"); if(c){ CN.splice(+c.dataset.cndel,1); saveCn(); }
 });
 async function uploadFile(v,label){
@@ -1101,7 +1075,7 @@ function buildBlocks(){
       if(it.t==="V"){ const f=FX[it.id]; if(f) add("p",'<div class="ln"><b>'+esc(it.label)+'</b> : '+it.icon+' '+esc(f.name)+' ('+fmtMB(f.size)+') · 선생님 제출함에 함께 저장됨</div>',g); }
       else if(it.t==="N"){ const nx=o.sec.items.slice(ix+1); const stop=nx.findIndex(x=>x.t==="N"); if(!hasContent({items:stop<0?nx:nx.slice(0,stop)})) return; add("p",'<div class="nt">'+it.html.replace(/<[^>]+>/g,"")+'</div>',g); }
       else if(it.t==="G"){ if(!hasContent({items:[it]})) return; add("img",'<table class="pg"><thead><tr><th>'+esc(it.title)+'</th>'+it.cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+it.rows.map((r,ri)=>'<tr><td class="rh">'+esc(r)+'</td>'+it.cols.map((c,ci)=>'<td>'+T(id+"_"+ri+"_"+ci)+'</td>').join("")+'</tr>').join("")+'</tbody></table>',g); }
-      else if(it.t==="C"){ if((CN.length||cnLinks().length)&&!B.cnNoted){ B.cnNoted=true; add("p",'<div class="nt">※ 커리어넷 결과'+(CN.length?'지('+CN.length+'개)':' 링크')+'는 이 보고서 맨 뒤에 붙어 있어요.</div>',g); } }
+      else if(it.t==="C"){ if(CN.length&&!B.cnNoted){ B.cnNoted=true; add("p",'<div class="nt">※ 커리어넷 결과지('+CN.length+'개)는 이 보고서 맨 뒤에 붙어 있어요.</div>',g); } }
       else if(it.t==="P"){ text(id,g); if(it.photo) imgs(id); }
       else if(it.t==="L"){ if(val(id).trim()){ if(it.url){ const u=val(id).trim(); add("p",'<div class="ln"><b>'+esc(it.label)+'</b> : <span style="color:#1d5fd1;text-decoration:underline;word-break:break-all">'+esc(u)+'</span></div>',g); B[B.length-1].link=/^https?:\/\//i.test(u)?u:"https://"+u; }
         else add("p",'<div class="ln"><b>'+esc(it.label)+'</b> : '+T(id)+'</div>',g); } }
@@ -1204,18 +1178,6 @@ async function paginate(blocks,onStep){
   stage.innerHTML="";
   return {pages:out,toc,links};
 }
-function loadQR(){ if(window.QRCode) return Promise.resolve(true); return new Promise(res=>{ const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload=()=>res(!!window.QRCode); sc.onerror=()=>res(false); document.head.appendChild(sc); setTimeout(()=>res(!!window.QRCode),6000); }); }
-function qrData(text){ try{ const d=document.createElement("div"); new QRCode(d,{text,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); const c=d.querySelector("canvas"); return c?c.toDataURL("image/png"):""; }catch(e){ return ""; } }
-async function cnLinkPage(links){
-  const hasQR=await loadQR(), w=who();
-  const html='<div class="pfull cnlp"><div class="cnlhead">커리어넷 검사 결과</div><p class="cnlsub">'+esc(((w.g?w.g+"학년 ":"")+(w.c?w.c+"반 ":"")+w.name).trim())+' · 커리어넷 결과지는 아래 링크로 볼 수 있어요. 링크를 누르거나 QR코드를 휴대폰으로 찍으면 결과 화면이 열려요.</p>'+
-    links.map((u,i)=>'<div class="cnlbox">'+(hasQR?'<img class="cnlqr" src="'+qrData(u)+'" alt="">':'')+'<div class="cnlt"><div class="cnln">결과 링크 '+(links.length>1?(i+1):'')+'</div><div class="cnlu" data-url="'+esc(u)+'">'+esc(u)+'</div><div class="cnlh">👆 눌러서 열기</div></div></div>').join('')+
-    '<p class="cnlnote">※ 커리어넷 결과 화면은 커리어넷에서 열리는 페이지라 이 PDF 안에 그대로 넣을 수 없어서 링크로 붙였어요.</p></div>';
-  const stage=document.getElementById("pdfStage"); stage.innerHTML=html; const el=stage.firstElementChild;
-  await Promise.all([...el.querySelectorAll("img")].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
-  const top=el.getBoundingClientRect(); const rects=[...el.querySelectorAll(".cnlbox")].map((b,i)=>{ const r=b.getBoundingClientRect(); return {x:r.left-top.left,y:r.top-top.top,w:r.width,h:r.height,url:links[i]}; });
-  const cv=await cap(el); const img=cv.toDataURL("image/jpeg",0.9); cv.width=cv.height=0; stage.innerHTML=""; return {img,rects};
-}
 async function fullPage(html){
   const stage=document.getElementById("pdfStage"); stage.innerHTML=html;
   if(document.fonts&&document.fonts.ready) await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]);
@@ -1292,7 +1254,7 @@ function careerPages(){
         h+='<div class="kq"><div class="kqt">'+qn+'. '+esc(main)+(sub?' <span class="kqs">('+esc(sub)+')</span>':'')+'</div><div class="kbox" style="min-height:'+Math.max(56,(it.rows||3)*22)+'px">'+V(id)+'</div></div>'; }
       else if(it.t==="N"){ h+=/<a /.test(it.html)?'<p class="knote">'+it.html+'</p>':'<div class="ksub" style="text-align:center">'+it.html+'</div>'; }
       else if(it.t==="G"){ h+='<div class="kgrid"><table><thead><tr><th>'+esc(it.title)+'</th>'+it.cols.map(c=>'<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+it.rows.map((r,ri)=>'<tr><td class="krh">'+esc(r)+'</td>'+it.cols.map((c,ci)=>'<td>'+V(id+"_"+ri+"_"+ci)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'; }
-      else if(it.t==="C"){ if((CN.length||cnLinks().length)&&!it.dup) h+='<p class="knote">※ 커리어넷 결과'+(CN.length?'지':' 링크')+'는 이 보고서 맨 뒤에 붙어 있어요.</p>'; }
+      else if(it.t==="C"){ if(CN.length&&!it.dup) h+='<p class="knote">※ 커리어넷 결과지는 이 보고서 맨 뒤에 붙어 있어요.</p>'; }
       else if(it.t==="R"){ ensureRep(it).forEach((r,ri)=>{ const b=id+"_"+r; if(!val(b+"_b").trim()&&!(S_.ph[b+"_b"]||[]).length) return;
         h+='<div class="kq"><div class="kqt">'+esc(val(b+"_t").trim()||(it.label+" "+(ri+1)))+'</div><div class="kbox" style="min-height:56px">'+V(b+"_b")+'</div>'+IM(b+"_b")+'</div>'; }); }
     });
@@ -1371,9 +1333,6 @@ pdfBtn.addEventListener("click",async()=>{
     const mm=px=>px/SC*210/794; // 영상 링크는 PDF에서 누르면 열리게
     links.forEach(l=>{ try{ pdf.setPage(l.page+1+tocImgs.length); pdf.link(mm(76*SC),mm(l.y),210-2*mm(76*SC),mm(l.h),{url:l.url}); }catch(e){} });
     }
-    const cnl=K().secs.some(s=>s.items.some(i=>i.t==="C"))?cnLinks():[];
-    if(cnl.length){ statusEl.textContent="커리어넷 결과 링크 쪽 만드는 중…"; try{ const lp=await cnLinkPage(cnl); pdf.addPage("a4","p"); pdf.addImage(lp.img,"JPEG",0,0,210,297); all.push(lp.img);
-      const k=210/794; lp.rects.forEach(rc=>{ try{ pdf.link(rc.x*k,rc.y*k,rc.w*k,rc.h*k,{url:rc.url}); }catch(e){} }); }catch(e){ console.error(e); } }
     let blob=pdf.output("blob"), failed=0;
     if(CN.length&&K().secs.some(s=>s.items.some(i=>i.t==="C"))){
       if(!window.PDFLib) failed=CN.length; else{
